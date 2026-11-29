@@ -2,51 +2,47 @@ using UnityEngine;
 
 public class ThornBushSkill : MonoBehaviour
 {
-    [Header("Offensive Skill Settings")]
     public float effectRadius = 2.8f;
     public float damagePerTick = 12f;
     public float attackInterval = 1.0f;
 
-    private float timer;
+    private float baseRadius, baseDamage, baseInterval, timer;
     private TreeGrowth plantBase;
 
     void Awake()
     {
         plantBase = GetComponent<TreeGrowth>();
+        baseRadius = effectRadius;
+        baseDamage = damagePerTick;
+        baseInterval = attackInterval;
+    }
+
+    void Start() => ApplyUpgradeStats();
+
+    public void ApplyUpgradeStats()
+    {
+        int lv = UpgradeManager.Instance != null ? UpgradeManager.Instance.thornBushLevel : 0;
+        damagePerTick = baseDamage * (1f + 0.10f * lv);
+        effectRadius = baseRadius * (1f + 0.08f * lv);
+        attackInterval = Mathf.Max(0.2f, baseInterval * (1f - 0.08f * lv));
     }
 
     void Update()
     {
-        // Skill berhenti sementara jika tanaman sedang terbakar
         if (plantBase != null && plantBase.isBurning) return;
 
         timer += Time.deltaTime;
         if (timer >= attackInterval)
         {
             timer = 0f;
-            DamageEnemiesInRadius();
-        }
-    }
-
-    private void DamageEnemiesInRadius()
-    {
-        Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, effectRadius);
-        foreach (Collider2D hit in hits)
-        {
-            if (hit.CompareTag("Enemy"))
+            foreach (Collider2D hit in Physics2D.OverlapCircleAll(transform.position, effectRadius))
             {
-                EnemyHealth enemy = hit.GetComponentInParent<EnemyHealth>();
-                if (enemy != null)
+                if (hit.CompareTag("Enemy"))
                 {
-                    enemy.TakeDamage(damagePerTick);
+                    EnemyHealth enemy = hit.GetComponentInParent<EnemyHealth>();
+                    if (enemy != null) enemy.TakeDamage(damagePerTick);
                 }
             }
         }
-    }
-
-    void OnDrawGizmosSelected()
-    {
-        Gizmos.color = new Color(1f, 0.3f, 0.3f, 0.8f);
-        Gizmos.DrawWireSphere(transform.position, effectRadius);
     }
 }

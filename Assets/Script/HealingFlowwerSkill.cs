@@ -2,17 +2,29 @@ using UnityEngine;
 
 public class HealingFlowerSkill : MonoBehaviour
 {
-    [Header("Defensive Skill Settings")]
     public float effectRadius = 2.8f;
     public float healPerTick = 5f;
     public float healInterval = 1.2f;
 
-    private float timer;
+    private float baseRadius, baseHeal, baseInterval, timer;
     private TreeGrowth plantBase;
 
     void Awake()
     {
         plantBase = GetComponent<TreeGrowth>();
+        baseRadius = effectRadius;
+        baseHeal = healPerTick;
+        baseInterval = healInterval;
+    }
+
+    void Start() => ApplyUpgradeStats();
+
+    public void ApplyUpgradeStats()
+    {
+        int lv = UpgradeManager.Instance != null ? UpgradeManager.Instance.healingFlowerLevel : 0;
+        healPerTick = baseHeal * (1f + 0.10f * lv);
+        effectRadius = baseRadius * (1f + 0.08f * lv);
+        healInterval = Mathf.Max(0.2f, baseInterval * (1f - 0.08f * lv));
     }
 
     void Update()
@@ -23,29 +35,14 @@ public class HealingFlowerSkill : MonoBehaviour
         if (timer >= healInterval)
         {
             timer = 0f;
-            HealPlayerInRadius();
-        }
-    }
-
-    private void HealPlayerInRadius()
-    {
-        Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, effectRadius);
-        foreach (Collider2D hit in hits)
-        {
-            if (hit.CompareTag("Player"))
+            foreach (Collider2D hit in Physics2D.OverlapCircleAll(transform.position, effectRadius))
             {
-                PlayerHealth playerHealth = hit.GetComponentInParent<PlayerHealth>();
-                if (playerHealth != null)
+                if (hit.CompareTag("Player"))
                 {
-                    playerHealth.SendMessage("Heal", healPerTick, SendMessageOptions.DontRequireReceiver);
+                    PlayerHealth hp = hit.GetComponentInParent<PlayerHealth>();
+                    if (hp != null) hp.SendMessage("Heal", healPerTick, SendMessageOptions.DontRequireReceiver);
                 }
             }
         }
-    }
-
-    void OnDrawGizmosSelected()
-    {
-        Gizmos.color = new Color(0.3f, 1f, 0.4f, 0.8f);
-        Gizmos.DrawWireSphere(transform.position, effectRadius);
     }
 }

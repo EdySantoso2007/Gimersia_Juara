@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class WaterParticleController : MonoBehaviour
 {
-    [Header("Water Effect Settings")]
+    [Header("Water Base Stats")]
     public float damagePerHit = 5f;
     public float waterGrowAmount = 8f;
     public int extinguishRadius = 2;
@@ -13,6 +13,13 @@ public class WaterParticleController : MonoBehaviour
     public float sprayRadius = 1.2f;
     public float sprayTickInterval = 0.15f;
 
+    private float baseDamage;
+    private float baseRange;
+    private float baseRadius;
+    private float baseTickInterval;
+    private float baseStartSpeed;
+    private float baseShapeAngle;
+
     private ParticleSystem partSystem;
     private List<ParticleCollisionEvent> collisionEvents = new List<ParticleCollisionEvent>();
     private float sprayTimer;
@@ -20,6 +27,38 @@ public class WaterParticleController : MonoBehaviour
     void Awake()
     {
         partSystem = GetComponent<ParticleSystem>();
+
+        baseDamage = damagePerHit;
+        baseRange = sprayRange;
+        baseRadius = sprayRadius;
+        baseTickInterval = sprayTickInterval;
+
+        if (partSystem != null)
+        {
+            baseStartSpeed = partSystem.main.startSpeed.constant;
+            baseShapeAngle = partSystem.shape.angle;
+        }
+    }
+
+    public void SetUpgradeLevel(int lv)
+    {
+        int clampedLv = Mathf.Clamp(lv, 0, 5);
+        float dmgMultiplier = 1f + (0.10f * clampedLv);
+        float statMultiplier = 1f + (0.08f * clampedLv);
+
+        damagePerHit = baseDamage * dmgMultiplier;
+        sprayRange = baseRange * statMultiplier;
+        sprayRadius = baseRadius * statMultiplier;
+        sprayTickInterval = baseTickInterval / statMultiplier;
+
+        if (partSystem != null)
+        {
+            var main = partSystem.main;
+            main.startSpeed = baseStartSpeed * statMultiplier;
+
+            var shape = partSystem.shape;
+            shape.angle = baseShapeAngle * statMultiplier;
+        }
     }
 
     void Update()
@@ -44,7 +83,6 @@ public class WaterParticleController : MonoBehaviour
     {
         Vector2 sprayCenter = GetSprayCenter();
 
-        // Padamkan api di tanah gosong (tanah tetap gosong sampai ditanami pohon)
         if (GroundBurnManager.Instance != null)
         {
             GroundBurnManager.Instance.ExtinguishAreaAround(sprayCenter, extinguishRadius);

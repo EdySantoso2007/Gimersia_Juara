@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 3461450493027239045}
   - component: {fileID: 4039982629301575379}
   - component: {fileID: 1361784062264553686}
-  - component: {fileID: 218634731648080853}
+  - component: {fileID: 6890271582606674915}
   m_Layer: 0
   m_Name: Bullet
   m_TagString: Untagged
@@ -29,8 +29,8 @@ Transform:
   m_GameObject: {fileID: 6605714706789410878}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.03, y: 0, z: 0}
-  m_LocalScale: {x: 0.3, y: 0.3, z: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 5, y: 5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -82,9 +82,9 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
+  m_Sprite: {fileID: -6706164723994672925, guid: 291548f12389c23499c4088ddb1f3ca6, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -120,7 +120,7 @@ Rigidbody2D:
   m_Interpolate: 0
   m_SleepingMode: 1
   m_CollisionDetection: 0
-  m_Constraints: 0
+  m_Constraints: 4
 --- !u!58 &1361784062264553686
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -156,8 +156,8 @@ CircleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Radius: 0.49999997
---- !u!114 &218634731648080853
+  m_Radius: 0.06999999
+--- !u!114 &6890271582606674915
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -166,9 +166,6 @@ MonoBehaviour:
   m_GameObject: {fileID: 6605714706789410878}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ef2e7e266d714cc499d0089d0a6b3e04, type: 3}
+  m_Script: {fileID: 11500000, guid: 038443a5f1cb9d844895a766860395bf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Bullet
-  speed: 12
-  damage: 15
-  lifeTime: 2
+  m_EditorClassIdentifier: Assembly-CSharp::AcornBullet

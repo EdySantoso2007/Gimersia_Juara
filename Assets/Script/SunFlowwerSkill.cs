@@ -2,17 +2,28 @@ using UnityEngine;
 
 public class SunflowerSkill : MonoBehaviour
 {
-    [Header("Utility Skill Settings")]
     public float effectRadius = 3.0f;
     public float expBonusPerTick = 8f;
     public float expInterval = 1.0f;
 
-    private float timer;
+    private float baseRadius, baseExp, sunlightPulseBonus, timer;
     private TreeGrowth plantBase;
 
     void Awake()
     {
         plantBase = GetComponent<TreeGrowth>();
+        baseRadius = effectRadius;
+        baseExp = expBonusPerTick;
+    }
+
+    void Start() => ApplyUpgradeStats();
+
+    public void ApplyUpgradeStats()
+    {
+        int lv = UpgradeManager.Instance != null ? UpgradeManager.Instance.sunflowerLevel : 0;
+        expBonusPerTick = baseExp * (1f + 0.05f * lv);
+        effectRadius = baseRadius * (1f + 0.08f * lv);
+        sunlightPulseBonus = 0.01f * lv; // +1% s/d +5% bonus pulse
     }
 
     void Update()
@@ -23,25 +34,15 @@ public class SunflowerSkill : MonoBehaviour
         if (timer >= expInterval)
         {
             timer = 0f;
-            GrantExpInRadius();
-        }
-    }
-
-    private void GrantExpInRadius()
-    {
-        Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, effectRadius);
-        foreach (Collider2D hit in hits)
-        {
-            if (hit.CompareTag("Player") && LevelManager.Instance != null)
+            foreach (Collider2D hit in Physics2D.OverlapCircleAll(transform.position, effectRadius))
             {
-                LevelManager.Instance.SendMessage("AddExp", expBonusPerTick, SendMessageOptions.DontRequireReceiver);
+                if (hit.CompareTag("Player"))
+                {
+                    float totalExp = expBonusPerTick * (1f + sunlightPulseBonus);
+                    if (LevelManager.Instance != null)
+                        LevelManager.Instance.SendMessage("AddExp", totalExp, SendMessageOptions.DontRequireReceiver);
+                }
             }
         }
-    }
-
-    void OnDrawGizmosSelected()
-    {
-        Gizmos.color = new Color(1f, 0.9f, 0.2f, 0.8f);
-        Gizmos.DrawWireSphere(transform.position, effectRadius);
     }
 }

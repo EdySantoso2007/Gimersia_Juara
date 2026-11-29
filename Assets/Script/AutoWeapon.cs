@@ -3,19 +3,29 @@ using UnityEngine.InputSystem;
 
 public class AutoWeapon : MonoBehaviour
 {
-    [Header("Weapon Mode")]
-    public bool useBulletMode = false;
-
-    [Header("Water Hose Particle Settings")]
+    [Header("Water Hose Particle Settings (Mengikuti Kursor)")]
     public ParticleSystem waterSprayParticle;
     public float nozzleOffsetX = 0.1f;
     public float nozzleOffsetY = -0.064f;
-    public float flipDeadzone = 0.15f;      // Mencegah flip bolak-balik saat membidik lurus atas/bawah
+    public float flipDeadzone = 0.15f;
 
-    [Header("Bullet Settings (Disimpan untuk Nanti)")]
+    [Header("Acorn Bullet Settings (Auto-Aim Musuh Terdekat)")]
+    public bool enableAutoBullet = true;
     public GameObject bulletPrefab;
     public Transform firePoint;
-    public float fireInterval = 0.5f;
+    public float bulletAttackRange = 7.5f;
+    public float fireInterval = 0.8f;
+    public float bulletSpeed = 12f;
+    public float bulletDamage = 10f;
+    public int projectileCount = 1;
+    public float multiShotSpreadAngle = 14f;
+    [Range(0f, 1f)] public float critChance = 0.05f;
+    public float critMultiplier = 1.5f;
+
+    private float baseBulletDamage;
+    private float baseFireInterval;
+    private float baseCritChance;
+    private int baseProjectileCount;
 
     private Camera mainCam;
     private SpriteRenderer playerSprite;
@@ -23,46 +33,54 @@ public class AutoWeapon : MonoBehaviour
     private float fireTimer;
     private bool isFacingLeft = false;
 
+    void Awake()
+    {
+        baseBulletDamage = bulletDamage;
+        baseFireInterval = fireInterval;
+        baseCritChance = critChance;
+        baseProjectileCount = projectileCount;
+    }
+
     void Start()
     {
         mainCam = Camera.main;
         playerSprite = GetComponentInParent<SpriteRenderer>();
 
         if (waterSprayParticle != null)
+        {
             waterRenderer = waterSprayParticle.GetComponent<ParticleSystemRenderer>();
-
-        UpdateWeaponMode();
-    }
-
-    void Update()
-    {
-        AimAtMouse();
-
-        if (useBulletMode)
-        {
-            if (waterSprayParticle != null && waterSprayParticle.isPlaying)
-                waterSprayParticle.Stop();
-
-            HandleAutoFire();
-        }
-        else
-        {
-            if (waterSprayParticle != null && !waterSprayParticle.isPlaying)
+            if (!waterSprayParticle.isPlaying)
                 waterSprayParticle.Play();
         }
     }
 
-    public void UpdateWeaponMode()
+    public void SetAcornLevel(int lv)
     {
-        if (waterSprayParticle == null) return;
+        int clampedLv = Mathf.Clamp(lv, 0, 5);
 
-        if (useBulletMode)
-            waterSprayParticle.Stop();
-        else
-            waterSprayParticle.Play();
+        bulletDamage = baseBulletDamage * (1f + 0.10f * clampedLv);
+        fireInterval = baseFireInterval / (1f + 0.08f * clampedLv);
+        critChance = Mathf.Min(1f, baseCritChance + (0.03f * clampedLv));
+
+        // Extra Acorn +1 pada Lv 1, Lv 3, dan Lv 5
+        int extraAcorns = (clampedLv + 1) / 2;
+        projectileCount = baseProjectileCount + extraAcorns;
     }
 
-    private void AimAtMouse()
+    void Update()
+    {
+        AimWaterHoseAtMouse();
+
+        if (waterSprayParticle != null && !waterSprayParticle.isPlaying)
+            waterSprayParticle.Play();
+
+        if (enableAutoBullet)
+        {
+            HandleAutoAimFire();
+        }
+    }
+
+    private void AimWaterHoseAtMouse()
     {
         if (Mouse.current == null || mainCam == null) return;
 
@@ -70,14 +88,12 @@ public class AutoWeapon : MonoBehaviour
         Vector3 mouseWorldPos = mainCam.ScreenToWorldPoint(new Vector3(mouseScreenPos.x, mouseScreenPos.y, 0f));
         mouseWorldPos.z = 0f;
 
-        // Hitung arah dari tengah badan Player (parent) agar sudut putaran stabil dan tidak melompat
         Vector3 originPos = transform.parent != null ? transform.parent.position : transform.position;
         Vector2 aimDirection = (mouseWorldPos - originPos).normalized;
 
         float angle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg;
         transform.rotation = Quaternion.Euler(0f, 0f, angle);
 
-        // Hanya balik arah hadap jika mouse benar-benar melewati batas tengah (deadzone)
         if (aimDirection.x < -flipDeadzone)
             isFacingLeft = true;
         else if (aimDirection.x > flipDeadzone)
@@ -86,7 +102,6 @@ public class AutoWeapon : MonoBehaviour
         if (playerSprite != null)
             playerSprite.flipX = isFacingLeft;
 
-        // Pindahkan titik pangkal selang dengan mulus
         float targetX = isFacingLeft ? -Mathf.Abs(nozzleOffsetX) : Mathf.Abs(nozzleOffsetX);
         transform.localPosition = Vector3.Lerp(
             transform.localPosition,
@@ -94,7 +109,6 @@ public class AutoWeapon : MonoBehaviour
             Time.deltaTime * 25f
         );
 
-        // Atur layer air: di belakang karakter saat menembak ke atas, di depan saat ke bawah/samping
         if (waterRenderer != null && playerSprite != null)
         {
             waterRenderer.sortingOrder = (aimDirection.y > 0.35f)
@@ -103,20 +117,80 @@ public class AutoWeapon : MonoBehaviour
         }
     }
 
-    private void HandleAutoFire()
+    private void HandleAutoAimFire()
     {
-        if (bulletPrefab == null || firePoint == null) return;
+        if (bulletPrefab == null) return;
 
-        fireTimer += Time.deltaTime;
-        if (fireTimer >= fireInterval)
+        fireTimer -= Time.deltaTime;
+        if (fireTimer <= 0f)
         {
-            Shoot();
-            fireTimer = 0f;
+            Transform targetEnemy = FindNearestEnemy();
+            if (targetEnemy != null)
+            {
+                ShootAtTarget(targetEnemy.position);
+                fireTimer = fireInterval;
+            }
         }
     }
 
-    private void Shoot()
+    private Transform FindNearestEnemy()
     {
-        Instantiate(bulletPrefab, firePoint.position, firePoint.rotation);
+        Vector3 origin = transform.parent != null ? transform.parent.position : transform.position;
+        GameObject[] enemies = GameObject.FindGameObjectsWithTag("Enemy");
+
+        Transform closest = null;
+        float shortestDistance = bulletAttackRange;
+
+        foreach (GameObject enemyObj in enemies)
+        {
+            if (enemyObj == null || !enemyObj.activeInHierarchy) continue;
+
+            float dist = Vector2.Distance(origin, enemyObj.transform.position);
+            if (dist <= shortestDistance)
+            {
+                shortestDistance = dist;
+                closest = enemyObj.transform;
+            }
+        }
+
+        return closest;
+    }
+
+    private void ShootAtTarget(Vector3 targetPos)
+    {
+        Vector3 spawnOrigin = firePoint != null
+            ? firePoint.position
+            : (transform.parent != null ? transform.parent.position : transform.position);
+        spawnOrigin.z = 0f;
+
+        Vector2 baseDir = ((Vector2)targetPos - (Vector2)spawnOrigin).normalized;
+        float baseAngle = Mathf.Atan2(baseDir.y, baseDir.x) * Mathf.Rad2Deg;
+
+        float totalSpread = multiShotSpreadAngle * (projectileCount - 1);
+        float startAngle = baseAngle - (totalSpread * 0.5f);
+
+        for (int i = 0; i < projectileCount; i++)
+        {
+            float currentAngle = startAngle + (multiShotSpreadAngle * i);
+            float rad = currentAngle * Mathf.Deg2Rad;
+            Vector2 shootDir = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
+
+            GameObject projObj = Instantiate(bulletPrefab, spawnOrigin, Quaternion.Euler(0f, 0f, currentAngle));
+
+            AcornBullet acorn = projObj.GetComponent<AcornBullet>();
+            if (acorn != null)
+            {
+                bool isCrit = Random.value <= critChance;
+                float finalDamage = isCrit ? bulletDamage * critMultiplier : bulletDamage;
+                acorn.Initialize(shootDir, bulletSpeed, finalDamage);
+            }
+        }
+    }
+
+    void OnDrawGizmosSelected()
+    {
+        Gizmos.color = new Color(1f, 0.85f, 0.2f, 0.85f);
+        Vector3 origin = transform.parent != null ? transform.parent.position : transform.position;
+        Gizmos.DrawWireSphere(origin, bulletAttackRange);
     }
 }
