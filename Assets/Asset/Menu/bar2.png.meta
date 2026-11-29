@@ -237,10 +237,10 @@ TextureImporter:
       name: bar2_1
       rect:
         serializedVersion: 2
-        x: 2
-        y: 241
-        width: 636
-        height: 51
+        x: 3
+        y: 244
+        width: 633
+        height: 47
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -308,7 +308,7 @@ TextureImporter:
         width: 44
         height: 12
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -330,7 +330,7 @@ TextureImporter:
         width: 31
         height: 10
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -682,7 +682,7 @@ TextureImporter:
         width: 82
         height: 14
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -696,12 +696,12 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bar2_34
+      name: bar2_5
       rect:
         serializedVersion: 2
         x: 80
         y: 213
-        width: 195
+        width: 25
         height: 21
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -711,8 +711,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: bb3cbd97285f1724592534573b36d995
-      internalID: 485097071
+      spriteID: 5b00a8be3d18045498124d3fa5cf6b04
+      internalID: -8705889443826950633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bar2_6
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 215
+        width: 169
+        height: 17
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7fed9fff6c6f0ad4297505e44442ca83
+      internalID: 791238500050891048
       vertices: []
       indices: 
       edges: []

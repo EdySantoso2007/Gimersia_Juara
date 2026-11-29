@@ -31,8 +31,8 @@ Transform:
   m_GameObject: {fileID: 5135180644879303424}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 6.4305887, y: 6.4305887, z: 6.4305887}
+  m_LocalPosition: {x: -0.5723, y: 0.386, z: 0}
+  m_LocalScale: {x: 3.7688851, y: 3.7688851, z: 3.7688851}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -150,6 +150,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   maxHP: 30
+  expReward: 35
 --- !u!61 &3733971803419567264
 BoxCollider2D:
   m_ObjectHideFlags: 0
