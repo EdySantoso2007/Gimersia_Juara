@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 1621168472771688092}
   - component: {fileID: 3733971803419567264}
   - component: {fileID: 8033576349945686436}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Enemy
   m_TagString: Enemy
   m_Icon: {fileID: 0}
@@ -31,7 +31,7 @@ Transform:
   m_GameObject: {fileID: 5135180644879303424}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.7022, y: -0.7876, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 6.4305887, y: 6.4305887, z: 6.4305887}
   m_ConstrainProportionsScale: 0
   m_Children: []
