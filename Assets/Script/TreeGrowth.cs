@@ -2,19 +2,19 @@ using UnityEngine;
 
 public class TreeGrowth : MonoBehaviour
 {
-    [Header("Sprite Tahap Pertumbuhan (Urut Kecil ke Besar)")]
-    public Sprite[] growthSprites;
+    [Header("Sprite Tahap Pertumbuhan (Opsional untuk Tanaman Skill)")]
+    public Sprite[] growthSprites;          // Pohon isi 4 sprite; tanaman skill boleh dikosongkan / isi 1
 
     [Header("Kecepatan Tumbuh")]
     public float passiveGrowPerSecond = 2f;
     public float waterGrowRate = 0.25f;
 
-    [Header("Pemulihan Tanah Gosong di Sekitar Pohon")]
-    public int soilHealRadius = 2;          // Radius petak gosong yang dipulihkan pohon
-    public float soilHealSpeed = 0.12f;     // Kecepatan hijau kembali (semakin kecil = semakin lama)
+    [Header("Pemulihan Tanah Gosong (Pohon Cepat, Tanaman Skill Lambat)")]
+    public int soilHealRadius = 2;          // Pohon: 2 | Tanaman Skill: 1
+    public float soilHealSpeed = 0.16f;     // Pohon: 0.16 (cepat) | Tanaman Skill: 0.04 (lama)
 
-    [Header("Health & Growth Settings")]
-    public float maxHP = 50f;
+    [Header("Durability / HP (Pohon Kuat, Tanaman Skill Rapuh)")]
+    public float maxHP = 80f;               // Pohon: 80 | Tanaman Skill: 25
     public float currentHP;
     public float growthProgress = 0f;
     public float maxGrowth = 100f;
@@ -42,13 +42,11 @@ public class TreeGrowth : MonoBehaviour
     {
         if (!isBurning)
         {
-            // 1. Pohon tumbuh perlahan
             if (!isFullyGrown)
             {
                 AddGrowth(passiveGrowPerSecond * Time.deltaTime);
             }
 
-            // 2. Akar pohon perlahan memulihkan tanah gosong di sekitarnya menjadi hijau
             if (GroundBurnManager.Instance != null)
             {
                 GroundBurnManager.Instance.HealBurnedGroundGradually(

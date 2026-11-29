@@ -3,8 +3,8 @@ using UnityEngine;
 public class PlantingPlot : MonoBehaviour
 {
     [Header("Planting Settings")]
-    public GameObject defaultTreePrefab;    // Tarik Prefab "Tree" ke sini
-    public int checkFireRadius = 1;         // Cek apakah masih ada api menyala di sekitar plot
+    public GameObject defaultTreePrefab;    // Cadangan jika PlantSelectorUI belum terpasang
+    public int checkFireRadius = 1;
 
     private GameObject currentTree;
 
@@ -12,7 +12,7 @@ public class PlantingPlot : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
-            TryPlantTree();
+            TryPlantSelected();
         }
     }
 
@@ -20,26 +20,34 @@ public class PlantingPlot : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
-            TryPlantTree();
+            TryPlantSelected();
         }
     }
 
-    private void TryPlantTree()
+    private void TryPlantSelected()
     {
+        // Tunggu sampai menu pemilihan tanaman ditutup dengan tombol E
         if (PlantSelectorUI.Instance != null && PlantSelectorUI.Instance.IsMenuOpen)
             return;
 
+        // Jangan menanam jika plot masih terisi tanaman yang hidup
         if (currentTree != null)
             return;
 
-        // Boleh menanam di tanah gosong, asalkan api aktifnya sudah dipadamkan dengan air
+        // Jangan menanam jika masih ada api menyala di sekitar plot
         if (GroundBurnManager.Instance != null && GroundBurnManager.Instance.HasActiveFire(transform.position, checkFireRadius))
             return;
 
-        GameObject prefabToPlant = defaultTreePrefab;
-        if (PlantSelectorUI.Instance != null && PlantSelectorUI.Instance.GetSelectedPlantPrefab() != null)
+        // Ambil prefab tanaman yang sudah dikonfirmasi dari UI
+        GameObject prefabToPlant = null;
+        if (PlantSelectorUI.Instance != null)
         {
             prefabToPlant = PlantSelectorUI.Instance.GetSelectedPlantPrefab();
+        }
+
+        if (prefabToPlant == null)
+        {
+            prefabToPlant = defaultTreePrefab;
         }
 
         if (prefabToPlant != null)
