@@ -2,130 +2,128 @@ using UnityEngine;
 
 public class TreeGrowth : MonoBehaviour
 {
-    [Header("Growth Settings")]
-    public float totalGrowTime = 10f;
-    public float startScaleMultiplier = 0.25f;
-    public bool isFullyGrown = false;
+    [Header("Sprite Tahap Pertumbuhan (Urut Kecil ke Besar)")]
+    public Sprite[] growthSprites;
 
-    [Header("Fire & Health Settings")]
-    public float maxTreeHP = 50f;
-    public float burnDamagePerSecond = 8f;
+    [Header("Kecepatan Tumbuh")]
+    public float passiveGrowPerSecond = 2f;
+    public float waterGrowRate = 0.25f;
+
+    [Header("Pemulihan Tanah Gosong di Sekitar Pohon")]
+    public int soilHealRadius = 2;          // Radius petak gosong yang dipulihkan pohon
+    public float soilHealSpeed = 0.12f;     // Kecepatan hijau kembali (semakin kecil = semakin lama)
+
+    [Header("Health & Growth Settings")]
+    public float maxHP = 50f;
+    public float currentHP;
+    public float growthProgress = 0f;
+    public float maxGrowth = 100f;
+    public bool isFullyGrown = false;
     public bool isBurning = false;
 
-    [Header("Visual Feedback")]
-    public Color growingColor = new Color(0.85f, 1f, 0.85f);
-    public Color grownColor = Color.white;
-    public Color burningColor = new Color(1f, 0.45f, 0.2f); // Warna oranye kemerahan saat terbakar
+    [Header("Burn Ground Radius")]
+    public int burnTileRadius = 1;
 
-    private float currentGrowTime = 0f;
-    private float currentTreeHP;
-    private float fireExtinguishMeter = 0f; // Butuh beberapa percikan air untuk memadamkan api
-    private Vector3 targetScale;
-    private Vector3 initialScale;
     private SpriteRenderer spriteRenderer;
-    private PlantingPlot parentPlot;
 
     void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
-        targetScale = transform.localScale;
-        initialScale = targetScale * startScaleMultiplier;
-        currentTreeHP = maxTreeHP;
+    }
 
-        transform.localScale = initialScale;
-        UpdateTreeColor();
+    void Start()
+    {
+        currentHP = maxHP;
+        growthProgress = 0f;
+        UpdateGrowthSprite();
     }
 
     void Update()
     {
-        // 1. Proses Pertumbuhan
-        if (!isFullyGrown && !isBurning)
+        if (!isBurning)
         {
-            currentGrowTime += Time.deltaTime;
-            UpdateGrowthProgress();
+            // 1. Pohon tumbuh perlahan
+            if (!isFullyGrown)
+            {
+                AddGrowth(passiveGrowPerSecond * Time.deltaTime);
+            }
+
+            // 2. Akar pohon perlahan memulihkan tanah gosong di sekitarnya menjadi hijau
+            if (GroundBurnManager.Instance != null)
+            {
+                GroundBurnManager.Instance.HealBurnedGroundGradually(
+                    transform.position,
+                    soilHealRadius,
+                    soilHealSpeed * Time.deltaTime
+                );
+            }
         }
 
-        // 2. Proses Terbakar
-        if (isBurning)
+        if (spriteRenderer != null)
         {
-            currentTreeHP -= burnDamagePerSecond * Time.deltaTime;
-            if (currentTreeHP <= 0f)
-            {
-                BurnDown();
-            }
+            spriteRenderer.color = isBurning ? new Color(1f, 0.55f, 0.45f, 1f) : Color.white;
         }
     }
 
-    // Dipanggil oleh partikel Api saat mengenai pohon
-    public void Ignite()
-    {
-        if (isBurning) return;
+    public void WaterPlant(float amount) => WaterTree(amount);
+    public void WaterPlant() => WaterTree(5f);
 
-        isBurning = true;
-        fireExtinguishMeter = 1f; // Butuh 1 poin air untuk padam
-        UpdateTreeColor();
-    }
-
-    // Dipanggil oleh partikel Air (atau peluru air) saat mengenai pohon
-    public void WaterPlant(float waterAmount)
+    public void WaterTree(float amount)
     {
-        // Jika pohon sedang terbakar, air memadamkan apinya dulu
         if (isBurning)
         {
-            fireExtinguishMeter -= waterAmount;
-            if (fireExtinguishMeter <= 0f)
-            {
-                isBurning = false;
-                fireExtinguishMeter = 0f;
-                UpdateTreeColor();
-            }
+            isBurning = false;
             return;
         }
 
-        // Jika aman dari api dan belum dewasa, air mempercepat pertumbuhan
+        currentHP = Mathf.Min(currentHP + (amount * 0.2f), maxHP);
+
         if (!isFullyGrown)
         {
-            currentGrowTime += waterAmount;
-            UpdateGrowthProgress();
+            AddGrowth(amount * waterGrowRate);
         }
     }
 
-    private void UpdateGrowthProgress()
+    private void AddGrowth(float amount)
     {
-        float progress = Mathf.Clamp01(currentGrowTime / totalGrowTime);
-        transform.localScale = Vector3.Lerp(initialScale, targetScale, progress);
+        growthProgress = Mathf.Min(growthProgress + amount, maxGrowth);
 
-        if (progress >= 1f)
+        if (growthProgress >= maxGrowth)
         {
             isFullyGrown = true;
-            transform.localScale = targetScale;
-            UpdateTreeColor();
         }
+
+        UpdateGrowthSprite();
     }
 
-    private void UpdateTreeColor()
+    private void UpdateGrowthSprite()
     {
-        if (spriteRenderer == null) return;
+        if (spriteRenderer == null || growthSprites == null || growthSprites.Length == 0)
+            return;
 
-        if (isBurning)
-            spriteRenderer.color = burningColor;
-        else if (isFullyGrown)
-            spriteRenderer.color = grownColor;
-        else
-            spriteRenderer.color = growingColor;
+        float ratio = Mathf.Clamp01(growthProgress / maxGrowth);
+        int stageIndex = Mathf.FloorToInt(ratio * growthSprites.Length);
+        stageIndex = Mathf.Clamp(stageIndex, 0, growthSprites.Length - 1);
+
+        spriteRenderer.sprite = growthSprites[stageIndex];
+    }
+
+    public void BurnTree(float damage)
+    {
+        isBurning = true;
+        currentHP -= damage;
+
+        if (currentHP <= 0f)
+        {
+            BurnDown();
+        }
     }
 
     private void BurnDown()
     {
-        // Kosongkan kembali petak lahan agar bisa ditanami ulang nanti
-        PlantingPlot[] plots = FindObjectsByType<PlantingPlot>(FindObjectsSortMode.None);
-        foreach (PlantingPlot plot in plots)
+        if (GroundBurnManager.Instance != null)
         {
-            if (Vector2.Distance(plot.transform.position, transform.position) < 0.5f)
-            {
-                plot.ClearPlot();
-                break;
-            }
+            GroundBurnManager.Instance.BurnAreaAround(transform.position, burnTileRadius);
         }
 
         Destroy(gameObject);

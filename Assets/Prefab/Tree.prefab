@@ -28,8 +28,8 @@ Transform:
   m_GameObject: {fileID: 2390834273898978142}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 10.7343, y: 1.21, z: 0}
-  m_LocalScale: {x: 2.5874, y: 2.8747, z: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 15, y: 15, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -83,7 +83,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -8667466294985060184, guid: 6d000f3723a256f4ea125c87b964b92f, type: 3}
+  m_Sprite: {fileID: -6783900630120892731, guid: 4676d804297832042a365a35e15416b8, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -127,17 +127,17 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 3.375}
+  m_Offset: {x: 0, y: 0.08}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0}
-    oldSize: {x: 6.33, y: 6.75}
+    pivot: {x: 0.5000014, y: 0.19277082}
+    oldSize: {x: 0.11, y: 0.14}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 6.33, y: 6.75}
+  m_Size: {x: 0.14, y: 0.18}
   m_EdgeRadius: 0
 --- !u!114 &8719111951775575481
 MonoBehaviour:
@@ -151,12 +151,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 54597193623bdb74d9e5356aebc57ecb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TreeGrowth
-  totalGrowTime: 10
-  startScaleMultiplier: 0.25
+  growthSprites:
+  - {fileID: -6783900630120892731, guid: 4676d804297832042a365a35e15416b8, type: 3}
+  - {fileID: 9005023453779950976, guid: 4676d804297832042a365a35e15416b8, type: 3}
+  - {fileID: 8348125773697536172, guid: 4676d804297832042a365a35e15416b8, type: 3}
+  - {fileID: -5879792151761536445, guid: 4676d804297832042a365a35e15416b8, type: 3}
+  passiveGrowPerSecond: 5
+  waterGrowRate: 0.25
+  maxHP: 50
+  currentHP: 0
+  growthProgress: 0
+  maxGrowth: 100
   isFullyGrown: 0
-  maxTreeHP: 50
-  burnDamagePerSecond: 8
   isBurning: 0
-  growingColor: {r: 0.6, g: 0.9, b: 0.4, a: 1}
-  grownColor: {r: 0.15, g: 0.65, b: 0.2, a: 1}
-  burningColor: {r: 1, g: 0.45, b: 0.2, a: 1}
+  burnTileRadius: 1

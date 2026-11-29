@@ -480,6 +480,7 @@ MonoBehaviour:
   groundTilemap: {fileID: 1872986802}
   grassTile: {fileID: 11400000, guid: 8f469e274f9a3c24b8894872cfe937a5, type: 2}
   burnedTile: {fileID: 11400000, guid: c23e0b4a591434e428ecd89a67e80018, type: 2}
+  tileFireEffectPrefab: {fileID: 2163935672648353536, guid: 96ff7079abb672c4a88d16f96bb2b894, type: 3}
 --- !u!4 &215383428
 Transform:
   m_ObjectHideFlags: 0
@@ -727,16 +728,16 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 404449742}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1560965105}
+  m_Father: {fileID: 1638799527}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -702, y: 350.39996}
+  m_AnchoredPosition: {x: -154, y: 0.4000244}
   m_SizeDelta: {x: 71.318, y: 61.9716}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &404449744
@@ -2166,10 +2167,9 @@ GameObject:
   m_Component:
   - component: {fileID: 1269217316}
   - component: {fileID: 1269217315}
-  - component: {fileID: 1269217314}
   - component: {fileID: 1269217313}
   - component: {fileID: 1269217317}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: PlantingPlot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2221,52 +2221,6 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   m_Size: {x: 1.5, y: 1.5}
-  m_EdgeRadius: 0
---- !u!61 &1269217314
-BoxCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1269217312}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 0
-  m_UsedByEffector: 0
-  m_CompositeOperation: 0
-  m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1, y: 1}
-    newSize: {x: 1, y: 1}
-    adaptiveTilingThreshold: 0.5
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
 --- !u!212 &1269217315
 SpriteRenderer:
@@ -2354,8 +2308,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d009e1caea738e448ac8ad9c22a023f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlantingPlot
-  treePrefab: {fileID: 2390834273898978142, guid: 964d09e44216d174f89d8dd516855e1a, type: 3}
-  isPlanted: 0
+  defaultTreePrefab: {fileID: 2390834273898978142, guid: 964d09e44216d174f89d8dd516855e1a, type: 3}
+  checkFireRadius: 1
 --- !u!1 &1354896240
 GameObject:
   m_ObjectHideFlags: 0
@@ -2798,7 +2752,6 @@ RectTransform:
   m_Children:
   - {fileID: 1638799527}
   - {fileID: 1030158775}
-  - {fileID: 404449743}
   - {fileID: 1354896241}
   - {fileID: 1542348776}
   - {fileID: 802744122}
@@ -2820,6 +2773,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1638799527}
   - component: {fileID: 1638799528}
+  - component: {fileID: 1638799529}
   m_Layer: 5
   m_Name: HealthBarslider
   m_TagString: Untagged
@@ -2841,11 +2795,12 @@ RectTransform:
   m_Children:
   - {fileID: 1867868071}
   - {fileID: 1872236535}
+  - {fileID: 404449743}
   m_Father: {fileID: 1560965105}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -556, y: 350}
+  m_AnchoredPosition: {x: -548, y: 350}
   m_SizeDelta: {x: 231.694, y: 57.4521}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1638799528
@@ -2899,6 +2854,20 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1638799529
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1638799526}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ab5370d4d71cd44f8e165685f6a746a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FollowPlayerHUD
+  playerTransform: {fileID: 703078971}
+  worldOffset: {x: 0, y: 1.3, z: 0}
 --- !u!1 &1662212209
 GameObject:
   m_ObjectHideFlags: 0
@@ -2930,7 +2899,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelManager
   currentLevel: 1
   currentEXP: 0
-  expToNextLevel: 100
+  expToNextLevel: 1000
   expMultiplier: 1.25
   expSlider: {fileID: 1354896242}
   levelText: {fileID: 1542348777}
@@ -3332,6 +3301,7 @@ GameObject:
   - component: {fileID: 1872986800}
   - component: {fileID: 1872986802}
   - component: {fileID: 1872986801}
+  - component: {fileID: 1872986803}
   m_Layer: 0
   m_Name: Tanah
   m_TagString: Untagged
@@ -109872,6 +109842,44 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
+--- !u!19719996 &1872986803
+TilemapCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1872986799}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_MaximumTileChangeCount: 1000
+  m_ExtrusionFactor: 0
+  m_UseDelaunayMesh: 0
 --- !u!1 &2068376633
 GameObject:
   m_ObjectHideFlags: 0
@@ -109922,15 +109930,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0, b: 0, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 1037803278225943821, guid: 7022e56d27a083642800516054d50397, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
