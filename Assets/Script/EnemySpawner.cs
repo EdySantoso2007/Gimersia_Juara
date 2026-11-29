@@ -3,10 +3,14 @@ using UnityEngine;
 public class EnemySpawner : MonoBehaviour
 {
     [Header("Spawner Settings")]
-    public GameObject enemyPrefab;
+    public GameObject enemyPrefab;              // Musuh api kecil (pengejar)
+    public GameObject fireThrowerPrefab;        // Musuh baru berhoodie (penyembur api)
+    [Range(0f, 1f)]
+    public float fireThrowerSpawnChance = 0.35f; // 35% peluang muncul musuh penyembur api
+
     public Transform playerTransform;
-    public float spawnInterval = 2f;    // Muncul setiap 2 detik
-    public float spawnRadius = 11f;     // Jarak spawn di luar batas layar kamera
+    public float spawnInterval = 2f;
+    public float spawnRadius = 11f;
 
     private float timer;
 
@@ -25,11 +29,16 @@ public class EnemySpawner : MonoBehaviour
 
     void SpawnEnemy()
     {
-        // Pilih sudut acak 360 derajat di sekeliling player
         float randomAngle = Random.Range(0f, 360f) * Mathf.Deg2Rad;
         Vector2 spawnOffset = new Vector2(Mathf.Cos(randomAngle), Mathf.Sin(randomAngle)) * spawnRadius;
         Vector3 spawnPosition = playerTransform.position + (Vector3)spawnOffset;
 
-        Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
+        GameObject prefabToSpawn = enemyPrefab;
+        if (fireThrowerPrefab != null && Random.value < fireThrowerSpawnChance)
+        {
+            prefabToSpawn = fireThrowerPrefab;
+        }
+
+        Instantiate(prefabToSpawn, spawnPosition, Quaternion.identity);
     }
 }

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 1395588878329794734}
   - component: {fileID: 2348553645295903983}
   - component: {fileID: 8719111951775575481}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Tree
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -154,5 +154,9 @@ MonoBehaviour:
   totalGrowTime: 10
   startScaleMultiplier: 0.25
   isFullyGrown: 0
+  maxTreeHP: 50
+  burnDamagePerSecond: 8
+  isBurning: 0
   growingColor: {r: 0.6, g: 0.9, b: 0.4, a: 1}
   grownColor: {r: 0.15, g: 0.65, b: 0.2, a: 1}
+  burningColor: {r: 1, g: 0.45, b: 0.2, a: 1}
