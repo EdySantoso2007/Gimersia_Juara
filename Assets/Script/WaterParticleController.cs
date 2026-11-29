@@ -1,63 +1,106 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class WaterParticleController : MonoBehaviour
 {
-    [Header("Water Spray Stats")]
-    public float damagePerHit = 3f;         // Damage per percikan air ke musuh
-    public float waterPowerPerHit = 0.25f;  // Kekuatan menyiram/memadamkan pohon per percikan
-    public float groundRestoreInterval = 0.15f;
+    [Header("Water Effect Settings")]
+    public float damagePerHit = 5f;
+    public float waterGrowAmount = 8f;
+    public int extinguishRadius = 2;
 
-    private ParticleSystem ps;
-    private ParticleSystem.Particle[] particles;
-    private float restoreTimer;
+    [Header("Area Spray Detection")]
+    public float sprayRange = 2.5f;
+    public float sprayRadius = 1.2f;
+    public float sprayTickInterval = 0.15f;
+
+    private ParticleSystem partSystem;
+    private List<ParticleCollisionEvent> collisionEvents = new List<ParticleCollisionEvent>();
+    private float sprayTimer;
 
     void Awake()
     {
-        ps = GetComponent<ParticleSystem>();
-        particles = new ParticleSystem.Particle[ps.main.maxParticles];
+        partSystem = GetComponent<ParticleSystem>();
     }
 
     void Update()
     {
-        if (GroundBurnManager.Instance == null || ps == null) return;
+        if (partSystem == null || !partSystem.isPlaying) return;
 
-        // Pulihkan tanah cokelat terbakar menjadi hijau saat terkena semburan air
-        restoreTimer += Time.deltaTime;
-        if (restoreTimer >= groundRestoreInterval)
+        sprayTimer += Time.deltaTime;
+        if (sprayTimer >= sprayTickInterval)
         {
-            restoreTimer = 0f;
-            int count = ps.GetParticles(particles);
-            bool isWorldSpace = ps.main.simulationSpace == ParticleSystemSimulationSpace.World;
+            sprayTimer = 0f;
+            ApplyWaterArea();
+        }
+    }
 
-            for (int i = 0; i < count; i += 3) // Cek tiap 3 partikel agar ringan di performa
+    private Vector2 GetSprayCenter()
+    {
+        Vector2 forwardDir = ((Vector2)transform.right).normalized;
+        return (Vector2)transform.position + forwardDir * (sprayRange * 0.5f);
+    }
+
+    private void ApplyWaterArea()
+    {
+        Vector2 sprayCenter = GetSprayCenter();
+
+        // Padamkan api di tanah gosong (tanah tetap gosong sampai ditanami pohon)
+        if (GroundBurnManager.Instance != null)
+        {
+            GroundBurnManager.Instance.ExtinguishAreaAround(sprayCenter, extinguishRadius);
+        }
+
+        Collider2D[] hits = Physics2D.OverlapCircleAll(sprayCenter, sprayRadius);
+        HashSet<TreeGrowth> wateredTrees = new HashSet<TreeGrowth>();
+
+        foreach (Collider2D hit in hits)
+        {
+            TreeGrowth tree = hit.GetComponentInParent<TreeGrowth>();
+            if (tree != null && !wateredTrees.Contains(tree))
             {
-                Vector3 worldPos = isWorldSpace
-                    ? particles[i].position
-                    : transform.TransformPoint(particles[i].position);
+                wateredTrees.Add(tree);
+                tree.WaterTree(waterGrowAmount);
+            }
 
-                GroundBurnManager.Instance.RestoreGroundAt(worldPos);
+            if (hit.CompareTag("Enemy"))
+            {
+                EnemyHealth enemyHealth = hit.GetComponentInParent<EnemyHealth>();
+                if (enemyHealth != null)
+                {
+                    enemyHealth.TakeDamage(damagePerHit);
+                }
             }
         }
     }
 
     void OnParticleCollision(GameObject other)
     {
-        // 1. Menyerang musuh
-        if (other.CompareTag("Enemy"))
+        if (partSystem == null) return;
+
+        int numEvents = partSystem.GetCollisionEvents(other, collisionEvents);
+        for (int i = 0; i < numEvents; i++)
         {
-            EnemyHealth enemy = other.GetComponent<EnemyHealth>();
-            if (enemy != null)
+            if (GroundBurnManager.Instance != null)
             {
-                enemy.TakeDamage(damagePerHit);
+                GroundBurnManager.Instance.ExtinguishAreaAround(collisionEvents[i].intersection, extinguishRadius);
             }
-            return;
         }
 
-        // 2. Memadamkan api atau mempercepat pertumbuhan pohon
-        TreeGrowth tree = other.GetComponent<TreeGrowth>();
-        if (tree != null)
+        if (other.CompareTag("Enemy"))
         {
-            tree.WaterPlant(waterPowerPerHit);
+            EnemyHealth enemyHealth = other.GetComponentInParent<EnemyHealth>();
+            if (enemyHealth != null)
+                enemyHealth.TakeDamage(damagePerHit);
         }
+
+        TreeGrowth tree = other.GetComponentInParent<TreeGrowth>();
+        if (tree != null)
+            tree.WaterTree(waterGrowAmount);
+    }
+
+    void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.cyan;
+        Gizmos.DrawWireSphere(GetSprayCenter(), sprayRadius);
     }
 }

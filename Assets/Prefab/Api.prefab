@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4195785107179787809}
   - component: {fileID: 266967661612829341}
   - component: {fileID: 1568002145013798755}
+  - component: {fileID: 778120739849411722}
   m_Layer: 0
   m_Name: Api
   m_TagString: Untagged
@@ -3622,7 +3623,7 @@ ParticleSystem:
     enabled: 1
     serializedVersion: 4
     type: 1
-    collisionMode: 0
+    collisionMode: 1
     colliderForce: 0
     multiplyColliderForceByParticleSize: 0
     multiplyColliderForceByParticleSpeed: 0
@@ -4836,3 +4837,18 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
+--- !u!114 &778120739849411722
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2163935672648353536}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6c1e8628a12e7743bdc585c3ce547b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FireParticleController
+  playerDamage: 5
+  treeBurnDamage: 10
+  burnGroundOnTouch: 1

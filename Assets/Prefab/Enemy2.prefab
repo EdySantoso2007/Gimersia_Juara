@@ -183,6 +183,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   maxHP: 30
+  expReward: 35
 --- !u!61 &3733971803419567264
 BoxCollider2D:
   m_ObjectHideFlags: 0

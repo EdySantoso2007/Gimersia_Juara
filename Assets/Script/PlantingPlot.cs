@@ -2,39 +2,49 @@ using UnityEngine;
 
 public class PlantingPlot : MonoBehaviour
 {
-    [Header("Plot Settings")]
-    public GameObject treePrefab;
-    public bool isPlanted = false;
+    [Header("Planting Settings")]
+    public GameObject defaultTreePrefab;    // Tarik Prefab "Tree" ke sini
+    public int checkFireRadius = 1;         // Cek apakah masih ada api menyala di sekitar plot
 
     private GameObject currentTree;
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (isPlanted || treePrefab == null) return;
-
         if (other.CompareTag("Player"))
         {
-            SeedSpreader spreader = other.GetComponent<SeedSpreader>();
-            if (spreader != null && spreader.canPlant)
-            {
-                PlantTree();
-            }
+            TryPlantTree();
         }
     }
 
-    public void PlantTree()
+    void OnTriggerStay2D(Collider2D other)
     {
-        isPlanted = true;
-        // Spawn pohon di tengah petak; TreeGrowth otomatis memulainya dari ukuran kecil
-        currentTree = Instantiate(treePrefab, transform.position, Quaternion.identity);
+        if (other.CompareTag("Player"))
+        {
+            TryPlantTree();
+        }
     }
 
-    public void ClearPlot()
+    private void TryPlantTree()
     {
-        isPlanted = false;
+        if (PlantSelectorUI.Instance != null && PlantSelectorUI.Instance.IsMenuOpen)
+            return;
+
         if (currentTree != null)
+            return;
+
+        // Boleh menanam di tanah gosong, asalkan api aktifnya sudah dipadamkan dengan air
+        if (GroundBurnManager.Instance != null && GroundBurnManager.Instance.HasActiveFire(transform.position, checkFireRadius))
+            return;
+
+        GameObject prefabToPlant = defaultTreePrefab;
+        if (PlantSelectorUI.Instance != null && PlantSelectorUI.Instance.GetSelectedPlantPrefab() != null)
         {
-            Destroy(currentTree);
+            prefabToPlant = PlantSelectorUI.Instance.GetSelectedPlantPrefab();
+        }
+
+        if (prefabToPlant != null)
+        {
+            currentTree = Instantiate(prefabToPlant, transform.position, Quaternion.identity);
         }
     }
 }
