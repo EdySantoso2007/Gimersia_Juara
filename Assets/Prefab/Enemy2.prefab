@@ -47,6 +47,8 @@ GameObject:
   - component: {fileID: 1621168472771688092}
   - component: {fileID: 3733971803419567264}
   - component: {fileID: 8270346881215157374}
+  - component: {fileID: 7273567458900034917}
+  - component: {fileID: 432521282165417454}
   m_Layer: 8
   m_Name: Enemy2
   m_TagString: Enemy
@@ -247,6 +249,41 @@ MonoBehaviour:
   treeSearchRadius: 10
   firePivot: {fileID: 7542714924369008496}
   fireSprayParticle: {fileID: 4592732213829993337}
+--- !u!95 &7273567458900034917
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5135180644879303424}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 11c248da7b0df3d4eacec7c099ee8b72, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &432521282165417454
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5135180644879303424}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1911bcb795475e49900e88b38313b4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAnimationController
+  moveThreshold: 0.001
 --- !u!1001 &4325949545187346916
 PrefabInstance:
   m_ObjectHideFlags: 0

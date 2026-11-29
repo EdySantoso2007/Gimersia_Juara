@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 1395588878329794734}
   - component: {fileID: 2348553645295903983}
   - component: {fileID: 8719111951775575481}
+  - component: {fileID: 423128867006794963}
   m_Layer: 6
   m_Name: Healing Flower
   m_TagString: Untagged
@@ -163,3 +164,18 @@ MonoBehaviour:
   isFullyGrown: 0
   isBurning: 0
   burnTileRadius: 1
+--- !u!114 &423128867006794963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2390834273898978142}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ac5a5f2901f429489461ea62ea0b829, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HealingFlowerSkill
+  effectRadius: 5.41
+  healPerTick: 5
+  healInterval: 1.2

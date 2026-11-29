@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 1395588878329794734}
   - component: {fileID: 2348553645295903983}
   - component: {fileID: 8719111951775575481}
+  - component: {fileID: 8252527035068346951}
   m_Layer: 6
   m_Name: Thorn Bush
   m_TagString: Untagged
@@ -156,10 +157,25 @@ MonoBehaviour:
   waterGrowRate: 0.25
   soilHealRadius: 1
   soilHealSpeed: 0.04
-  maxHP: 25
+  maxHP: 80
   currentHP: 0
   growthProgress: 0
   maxGrowth: 100
   isFullyGrown: 0
   isBurning: 0
   burnTileRadius: 1
+--- !u!114 &8252527035068346951
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2390834273898978142}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66a14fb0cdf14c24f85bf846e2e91c4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThornBushSkill
+  effectRadius: 3.77
+  damagePerTick: 12
+  attackInterval: 1
