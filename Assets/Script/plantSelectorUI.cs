@@ -7,24 +7,28 @@ public class PlantSelectorUI : MonoBehaviour
     public static PlantSelectorUI Instance;
 
     [Header("Panel Slide Settings (Anchor Middle-Left)")]
-    public RectTransform plantPanel;        // WAJIB diisi objek "Plant Panel"
-    public float hiddenPosX = -100f;        // Sembunyi di luar tepi kiri layar
-    public float visiblePosX = 65f;         // Muncul di dalam tepi kiri layar
+    public RectTransform plantPanel;
+    public float hiddenPosX = -180f;
+    public float visiblePosX = 65f;
     public float slideSpeed = 12f;
 
-    [Header("Slot Pilihan (Urut Atas ke Bawah)")]
-    public RectTransform[] plantSlots;      // Isi: Image, Image (1), Image (2)
-    public RectTransform selectionFrame;    // Bingkai oranye (bar2_12) di dalam Plant Panel
+    [Header("Slot Pilihan (Urut Atas ke Bawah: 4 Slot)")]
+    public RectTransform[] plantSlots;      // Isi 4 objek slot: Tree, Thorn Bush, Healing Flower, Sunflower
+    public Image[] slotBorders;             // Isi 4 Image Border milik masing-masing slot
 
-    [Header("Data Tanaman")]
-    public string[] plantNames = { "Plant 1", "Plant 2", "Plant 3" };
-    public GameObject[] plantPrefabs;
+    [Header("Sprite Border Pilihan")]
+    public Sprite selectedGoldBorder;       // Tarik sprite border emas ke sini
+    public Sprite unselectedGreyBorder;     // Tarik sprite border abu-abu ke sini
 
-    public int SelectedPlantIndex { get; private set; } = 0;
-    public bool IsMenuOpen { get; private set; } = false;
+    [Header("Data Prefab Tanaman (Urut Sesuai Slot)")]
+    public string[] plantNames = { "Tree", "Thorn Bush", "Healing Flower", "Sunflower" };
+    public GameObject[] plantPrefabs;       // Element 0: Tree, 1: Thorn Bush, 2: Healing Flower, 3: Sunflower
 
     private int currentHighlightIndex = 0;
-    private float fixedPosY;
+    private int confirmedPlantIndex = 0;
+    private bool isMenuOpen = false;
+
+    public bool IsMenuOpen => isMenuOpen;
 
     void Awake()
     {
@@ -35,78 +39,79 @@ public class PlantSelectorUI : MonoBehaviour
     {
         if (plantPanel != null)
         {
-            fixedPosY = plantPanel.anchoredPosition.y;
-            plantPanel.anchoredPosition = new Vector2(hiddenPosX, fixedPosY);
+            Vector2 pos = plantPanel.anchoredPosition;
+            pos.x = hiddenPosX;
+            plantPanel.anchoredPosition = pos;
         }
 
-        currentHighlightIndex = SelectedPlantIndex;
-        UpdateHighlightVisual();
+        UpdateBorderVisuals();
     }
 
     void Update()
     {
-        if (Keyboard.current == null || plantPanel == null) return;
-
-        // Tekan Q: buka panel atau geser pilihan ke bawah
-        if (Keyboard.current.qKey.wasPressedThisFrame)
+        if (Keyboard.current != null)
         {
-            if (!IsMenuOpen)
+            // Tombol Q: Buka panel jika tertutup, atau geser pilihan ke bawah
+            if (Keyboard.current.qKey.wasPressedThisFrame)
             {
-                IsMenuOpen = true;
-                currentHighlightIndex = SelectedPlantIndex;
-            }
-            else if (plantSlots != null && plantSlots.Length > 0)
-            {
-                currentHighlightIndex = (currentHighlightIndex + 1) % plantSlots.Length;
+                if (!isMenuOpen)
+                {
+                    isMenuOpen = true;
+                    currentHighlightIndex = confirmedPlantIndex;
+                }
+                else
+                {
+                    currentHighlightIndex = (currentHighlightIndex + 1) % plantSlots.Length;
+                }
+
+                UpdateBorderVisuals();
             }
 
-            UpdateHighlightVisual();
+            // Tombol E: Konfirmasi pilihan & tutup panel
+            if (isMenuOpen && Keyboard.current.eKey.wasPressedThisFrame)
+            {
+                confirmedPlantIndex = currentHighlightIndex;
+                isMenuOpen = false;
+                UpdateBorderVisuals();
+            }
         }
 
-        // Tekan E: konfirmasi pilihan & geser panel kembali keluar ke kiri
-        if (IsMenuOpen && Keyboard.current.eKey.wasPressedThisFrame)
+        // Animasi geser halus
+        if (plantPanel != null)
         {
-            SelectedPlantIndex = currentHighlightIndex;
-            IsMenuOpen = false;
+            float targetX = isMenuOpen ? visiblePosX : hiddenPosX;
+            Vector2 pos = plantPanel.anchoredPosition;
+            pos.x = Mathf.Lerp(pos.x, targetX, Time.unscaledDeltaTime * slideSpeed);
+            plantPanel.anchoredPosition = pos;
         }
-
-        // Geser halus keluar/masuk tepi kiri layar
-        float targetX = IsMenuOpen ? visiblePosX : hiddenPosX;
-        plantPanel.anchoredPosition = Vector2.Lerp(
-            plantPanel.anchoredPosition,
-            new Vector2(targetX, fixedPosY),
-            Time.unscaledDeltaTime * slideSpeed
-        );
     }
 
-    private void UpdateHighlightVisual()
+    private void UpdateBorderVisuals()
     {
-        if (plantSlots == null || plantSlots.Length == 0) return;
+        if (slotBorders == null || slotBorders.Length == 0) return;
 
-        for (int i = 0; i < plantSlots.Length; i++)
+        int activeIndex = isMenuOpen ? currentHighlightIndex : confirmedPlantIndex;
+
+        for (int i = 0; i < slotBorders.Length; i++)
         {
-            if (plantSlots[i] == null) continue;
+            if (slotBorders[i] == null) continue;
 
-            bool isSelected = (i == currentHighlightIndex);
-            plantSlots[i].localScale = isSelected ? Vector3.one * 1.12f : Vector3.one;
-
-            // Jika pakai komponen Outline pada tiap slot, otomatis nyala saat dipilih
-            Outline outline = plantSlots[i].GetComponent<Outline>();
-            if (outline != null)
-                outline.enabled = isSelected;
-
-            // Pindahkan bingkai marker tepat ke posisi slot yang dipilih
-            if (isSelected && selectionFrame != null)
+            bool isSelected = (i == activeIndex);
+            if (isSelected && selectedGoldBorder != null)
             {
-                selectionFrame.anchoredPosition = plantSlots[i].anchoredPosition;
+                slotBorders[i].sprite = selectedGoldBorder;
+            }
+            else if (!isSelected && unselectedGreyBorder != null)
+            {
+                slotBorders[i].sprite = unselectedGreyBorder;
             }
         }
     }
 
     public GameObject GetSelectedPlantPrefab()
     {
-        if (plantPrefabs != null && SelectedPlantIndex < plantPrefabs.Length)
-            return plantPrefabs[SelectedPlantIndex];
-        return null;
+        if (plantPrefabs == null || plantPrefabs.Length == 0) return null;
+        int safeIndex = Mathf.Clamp(confirmedPlantIndex, 0, plantPrefabs.Length - 1);
+        return plantPrefabs[safeIndex];
     }
 }
